@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrimCircle demo</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #1d2733; --muted: #6b7684; --line: #e5e8ec;
+    --brand: #0f8b7a; --brand-soft: #e3f4f1; --warn: #b5471b; --gold: #c08a12;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--ink); padding-bottom: 76px; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 12px 16px;
+           display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 5; }
+  .logo { font-weight: 700; font-size: 18px; color: var(--brand); letter-spacing: .2px; }
+  .logo span { color: var(--ink); }
+  .hello { color: var(--muted); font-size: 13px; }
+  main { max-width: 560px; margin: 0 auto; padding: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  h3 { font-size: 14px; margin: 0 0 6px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .field { margin: 10px 0; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line);
+         border-radius: 10px; background: #fff; color: var(--ink); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
+  button { font: inherit; border: 0; border-radius: 10px; padding: 11px 14px; cursor: pointer; }
+  .btn { background: var(--brand); color: #fff; font-weight: 600; width: 100%; }
+  .btn:disabled { opacity: .5; }
+  .btn-ghost { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .btn-sm { padding: 6px 10px; font-size: 13px; }
+  .link { background: none; color: var(--brand); padding: 0; font-weight: 600; }
+  .stepper { display: flex; align-items: center; gap: 12px; }
+  .stepper button { width: 40px; height: 40px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); font-size: 20px; padding: 0; }
+  .stepper b { min-width: 28px; text-align: center; font-size: 18px; }
+  .big { font-size: 34px; font-weight: 700; color: var(--brand); line-height: 1; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .pill.grey { background: #eef0f3; color: var(--muted); }
+  .pill.warn { background: #fbe9e1; color: var(--warn); }
+  .meals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meal { position: relative; border-radius: 10px; overflow: hidden; background: #eef0f3; aspect-ratio: 1; }
+  .meal img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .meal .tag { position: absolute; left: 6px; bottom: 6px; }
+  .meal .gone { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 12px; color: var(--muted); }
+  .checks label { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; margin: 6px 0; }
+  .checks input { width: 20px; height: 20px; }
+  .preview { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; margin-top: 8px; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--line);
+        display: flex; justify-content: space-around; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 5; }
+  nav button { background: none; color: var(--muted); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px; }
+  nav button .i { font-size: 20px; }
+  nav button.on { color: var(--brand); font-weight: 700; }
+  .post-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .stats { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .comment { font-size: 14px; margin: 4px 0; }
+  .comment b { margin-right: 4px; }
+  .actions { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  .actions input { flex: 1; padding: 8px 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  td.n, th.n { text-align: right; }
+  .award { display: flex; gap: 12px; align-items: center; }
+  .award .i { font-size: 28px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--ink); color: #fff;
+           padding: 10px 16px; border-radius: 99px; font-size: 14px; z-index: 20; max-width: 90%; text-align: center; }
+  .modal { position: fixed; inset: 0; background: rgba(20, 28, 38, .45); display: flex; align-items: flex-end; justify-content: center; z-index: 15; }
+  .sheet { background: var(--card); width: 100%; max-width: 560px; max-height: 88vh; overflow: auto; border-radius: 18px 18px 0 0; padding: 18px; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .spinner { width: 26px; height: 26px; border: 3px solid var(--brand-soft); border-top-color: var(--brand); border-radius: 50%;
+             animation: spin 0.8s linear infinite; margin: 30px auto; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .help td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<div style="background:#1d2733;color:#fff;font-size:13px;text-align:center;padding:7px 10px">Demo with sample data · nothing is saved · <a style="color:#7fe0d1" href="https://github.com/Navi-analyst/trimcircle">Get the code</a></div>
+<header>
+  <div class="logo">Trim<span>Circle</span></div>
+  <div class="hello" id="hello"></div>
+</header>
+
+<main id="app"><div class="spinner"></div></main>
+
+<nav id="nav" class="hidden">
+  <button data-tab="today"><span class="i">✏️</span>Today</button>
+  <button data-tab="feed"><span class="i">💬</span>Feed</button>
+  <button data-tab="board"><span class="i">🏆</span>Board</button>
+  <button data-tab="me"><span class="i">👤</span>Me</button>
+  <button data-tab="admin" class="hidden" id="navAdmin"><span class="i">🛡️</span>Admin</button>
+</nav>
+
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+
+<script>
+// In-browser stand-ins for the Google services TrimCircle uses, so the real
+// Code.gs runs unchanged in a static demo page. Nothing leaves the browser.
+var DEMO_PHOTOS = {};
+var DEMO_ACCOUNTS = [
+  { label: 'Sign in as Demo Admin (admin view)', name: 'Demo Admin', pin: '1111' },
+  { label: 'Sign in as Asha (member view)', name: 'Asha', pin: '2222' }
+];
+var GAS = (function () {
+  var TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  var uid = function () { return 'id' + Math.random().toString(36).slice(2) + Date.now().toString(36); };
+
+  function makeSheet(name) {
+    var data = [];
+    var sheet = {
+      name: name, data: data,
+      getMaxRows: function () { return Math.max(1000, data.length); },
+      getMaxColumns: function () { return 26; },
+      getLastRow: function () {
+        for (var i = data.length - 1; i >= 0; i--) if ((data[i] || []).some(function (c) { return c !== ''; })) return i + 1;
+        return 0;
+      },
+      insertRowsAfter: function () {},
+      setFrozenRows: function () {},
+      getDataRange: function () {
+        var last = sheet.getLastRow();
+        var w = (data[0] || []).length;
+        return { getDisplayValues: function () {
+          return data.slice(0, last).map(function (r) { var o = []; for (var j = 0; j < w; j++) o.push(r[j] == null ? '' : String(r[j])); return o; });
+        } };
+      },
+      getRange: function (r, c, nr, nc) {
+        nr = nr || 1; nc = nc || 1;
+        var rg = {
+          setNumberFormat: function () { return rg; },
+          setFontWeight: function () { return rg; },
+          setValues: function (vals) {
+            for (var i = 0; i < nr; i++) {
+              data[r - 1 + i] = data[r - 1 + i] || [];
+              for (var j = 0; j < nc; j++) data[r - 1 + i][c - 1 + j] = vals[i][j] == null ? '' : String(vals[i][j]);
+            }
+            return rg;
+          },
+          setValue: function (v) { return rg.setValues([[v]]); },
+          clearContent: function () {
+            for (var i = 0; i < nr; i++) if (data[r - 1 + i]) for (var j = 0; j < nc; j++) data[r - 1 + i][c - 1 + j] = '';
+            return rg;
+          }
+        };
+        return rg;
+      }
+    };
+    return sheet;
+  }
+
+  var sheets = {};
+  var SS = {
+    getSheetByName: function (n) { return sheets[n] || null; },
+    insertSheet: function (n) { sheets[n] = makeSheet(n); return sheets[n]; },
+    getSheets: function () { return Object.keys(sheets).map(function (k) { return sheets[k]; }); },
+    deleteSheet: function () {}, setActiveSheet: function () {},
+    getUrl: function () { return '#demo-sheet'; }, getId: function () { return 'demo'; }
+  };
+  var props = {};
+
+  var env = {
+    SpreadsheetApp: { getActive: function () { return SS; }, create: function () { return SS; }, openById: function () { return SS; } },
+    PropertiesService: { getScriptProperties: function () { return {
+      getProperty: function (k) { return k in props ? props[k] : null; },
+      setProperty: function (k, v) { props[k] = String(v); },
+      deleteProperty: function (k) { delete props[k]; },
+      getProperties: function () { return Object.assign({}, props); }
+    }; } },
+    Session: { getScriptTimeZone: function () { return TZ; } },
+    Utilities: {
+      formatDate: function (d, tz, fmt) {
+        var p = {};
+        new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+          .formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+        var date = p.year + '-' + p.month + '-' + p.day;
+        return fmt === 'yyyy-MM-dd' ? date : date + 'T' + p.hour + ':' + p.minute + ':' + p.second;
+      },
+      getUuid: uid,
+      base64Decode: function (b64) { return { length: Math.floor(b64.length * 3 / 4), b64: b64 }; },
+      base64Encode: function (bytes) { return bytes.b64; },
+      newBlob: function (bytes, mime) { return { bytes: bytes, mime: mime }; }
+    },
+    DriveApp: {
+      Access: { ANYONE_WITH_LINK: 1 }, Permission: { VIEW: 1 },
+      createFolder: function () { return { getId: uid }; },
+      getFolderById: function () { return {
+        getName: function () { return 'folder'; },
+        createFile: function (blob) {
+          var id = uid();
+          DEMO_PHOTOS[id] = 'data:' + blob.mime + ';base64,' + blob.bytes.b64;
+          return { getId: function () { return id; }, setSharing: function () {} };
+        }
+      }; },
+      getFileById: function (id) {
+        var url = DEMO_PHOTOS[id] || '';
+        var m = /^data:([^;]+);base64,(.*)$/.exec(url) || [, 'image/jpeg', ''];
+        return {
+          getBlob: function () { return { getContentType: function () { return m[1]; }, getBytes: function () { return { b64: m[2] }; } }; },
+          setTrashed: function () { delete DEMO_PHOTOS[id]; }
+        };
+      }
+    },
+    LockService: { getScriptLock: function () { return { waitLock: function () {}, releaseLock: function () {} }; } },
+    MailApp: { sendEmail: function (to, subj) { console.log('[demo] email not sent:', subj); } },
+    ScriptApp: { getService: function () { return { getUrl: function () { return location.href; } }; } },
+    HtmlService: {},
+    Logger: { log: function (m) { console.log('[demo]', m); } }
+  };
+  return env;
+})();
+
+var BACKEND = (function (SpreadsheetApp, PropertiesService, Session, Utilities, DriveApp, LockService, MailApp, ScriptApp, HtmlService, Logger) {
+/**
+ * TrimCircle v1 — private group weight-loss challenge.
+ * Backend for Google Apps Script. All data lives in the Google Sheet this
+ * script is attached to; photos live in two Google Drive folders.
+ *
+ * One-time setup: run setup(), fill the Members tab, run installTriggers(),
+ * then Deploy > New deployment > Web app.
+ */
+
+// ---------- Settings you can change ----------
+const PHOTO_KEEP_DAYS = 60;      // meal photos are deleted after this many days
+const REMINDER_HOUR = 20;        // 8 pm reminder email to anyone who hasn't logged
+const FEED_DAYS = 3;             // feed shows today + the previous 2 days
+const LOCK_SHORT_AFTER = 5;      // wrong PINs before a 15-minute lock
+const LOCK_LONG_AFTER = 10;      // wrong PINs before a 24-hour lock
+
+// ---------- Sheet layout ----------
+const SHEETS = {
+  Members:  ['Name', 'PIN', 'Email', 'IsAdmin', 'Active'],
+  Logs:     ['Date', 'Name', 'Water', 'ActivityMin', 'Steps', 'MealPhotos', 'UpdatedAt', 'Removed', 'RemovedNote'],
+  WeighIns: ['Date', 'Name', 'WeightKg', 'ScalePhotoId', 'Week', 'CreatedAt', 'Removed'],
+  Comments: ['Id', 'LogKey', 'Name', 'Text', 'CreatedAt'],
+  Flags:    ['Id', 'LogKey', 'FlaggedBy', 'Reason', 'Status', 'CreatedAt', 'ResolvedBy'],
+  Settings: ['Key', 'Value']
+};
+
+// =====================================================================
+// Web app entry
+// =====================================================================
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('TrimCircle')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1');
+}
+
+// =====================================================================
+// One-time setup (run from the Apps Script editor)
+// =====================================================================
+function setup() {
+  let ss = ss_();
+  if (!ss) {
+    // Script was created on its own (not from a Sheet): create the data Sheet now.
+    ss = SpreadsheetApp.create('TrimCircle Data');
+    PropertiesService.getScriptProperties().setProperty('SHEET_ID', ss.getId());
+  }
+  Object.keys(SHEETS).forEach(function (name) {
+    let s = ss.getSheetByName(name);
+    if (!s) s = ss.insertSheet(name);
+    // Plain-text format so dates and PINs (e.g. 0123) are stored exactly as typed.
+    s.getRange(1, 1, s.getMaxRows(), s.getMaxColumns()).setNumberFormat('@');
+    s.getRange(1, 1, 1, SHEETS[name].length).setValues([SHEETS[name]]).setFontWeight('bold');
+    s.setFrozenRows(1);
+  });
+  const blank = ss.getSheetByName('Sheet1');
+  if (blank && ss.getSheets().length > 1) ss.deleteSheet(blank);
+
+  // Photo folders. If this Sheet is a copy of someone else's, their folders
+  // aren't reachable, so new ones are created in your own Drive.
+  [['MealFolderId', 'TrimCircle Meal Photos'], ['ScaleFolderId', 'TrimCircle Scale Photos (admin only)']]
+    .forEach(function (f) {
+      let ok = false;
+      const id = setting_(f[0]);
+      if (id) { try { DriveApp.getFolderById(id).getName(); ok = true; } catch (e) { ok = false; } }
+      if (!ok) setSetting_(f[0], DriveApp.createFolder(f[1]).getId());
+    });
+
+  const m = ss.getSheetByName('Members');
+  if (m.getLastRow() < 2) {
+    m.getRange(2, 1, 1, 5).setValues([['Example Admin', '1234', '', 'TRUE', 'TRUE']]);
+  }
+  ss.setActiveSheet(m);
+  Logger.log('Setup done. Your data Sheet: ' + ss.getUrl());
+}
+
+function installTriggers() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (['sendReminders', 'cleanupPhotos'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('sendReminders').timeBased().everyDays(1).atHour(REMINDER_HOUR).create();
+  ScriptApp.newTrigger('cleanupPhotos').timeBased().everyDays(1).atHour(3).create();
+}
+
+// =====================================================================
+// Public API (called from the app)
+// =====================================================================
+function login(a) {
+  const me = auth_(a);
+  return { name: me.name, isAdmin: me.isAdmin };
+}
+
+function getToday(a) {
+  const me = auth_(a);
+  const date = today_();
+  const row = rows_('Logs').find(function (r) { return r.Date === date && r.Name === me.name; });
+  const log = row ? logView_(row) : null;
+  const week = mondayOf_(date);
+  const weighed = rows_('WeighIns').some(function (w) {
+    return w.Name === me.name && w.Week === week && w.Removed !== 'TRUE';
+  });
+  return { date: date, log: log, points: log ? log.points : 0, weighedThisWeek: weighed };
+}
+
+function saveLog(a, p) {
+  const me = auth_(a);
+  return withLock_(function () {
+    const date = today_();
+    const s = sheet_('Logs');
+    const row = rows_('Logs').find(function (r) { return r.Date === date && r.Name === me.name; });
+    const meals = row ? parseMeals_(row.MealPhotos) : [];
+    (p.newMeals || []).slice(0, Math.max(0, 3 - meals.length)).forEach(function (m) {
+      meals.push({ id: savePhoto_(m.data, me.name, 'meal'), b: !!m.balanced });
+    });
+    const vals = [
+      date, me.name,
+      clampInt_(p.water, 0, 20), clampInt_(p.activityMin, 0, 300), clampInt_(p.steps, 0, 60000),
+      JSON.stringify(meals), nowIso_(),
+      row ? row.Removed : '', row ? row.RemovedNote : ''
+    ];
+    if (row) writeRow_(s, row._row, vals); else appendRow_(s, vals);
+    return getToday(a);
+  });
+}
+
+function saveWeighIn(a, p) {
+  const me = auth_(a);
+  let kg = Number(p.weight);
+  if (p.unit === 'lb') kg = kg * 0.45359237;
+  kg = Math.round(kg * 100) / 100;   // 2 decimals so 180.0 lb shows back as 180.0 lb
+  if (!(kg >= 30 && kg <= 300)) throw new Error('Please enter a valid weight.');
+  if (!p.photo) throw new Error('A photo of the scale is required.');
+  return withLock_(function () {
+    const date = today_();
+    const week = mondayOf_(date);
+    const s = sheet_('WeighIns');
+    const old = rows_('WeighIns').find(function (w) {
+      return w.Name === me.name && w.Week === week && w.Removed !== 'TRUE';
+    });
+    const photoId = savePhoto_(p.photo, me.name, 'scale');
+    const vals = [date, me.name, String(kg), photoId, week, nowIso_(), ''];
+    if (old) {
+      trashFile_(old.ScalePhotoId);
+      writeRow_(s, old._row, vals);
+    } else {
+      appendRow_(s, vals);
+    }
+    return getToday(a);
+  });
+}
+
+function getFeed(a) {
+  const me = auth_(a);
+  const from = addDays_(today_(), -(FEED_DAYS - 1));
+  const comments = rows_('Comments').filter(function (c) { return c.LogKey.slice(0, 10) >= from; });
+  const flags = rows_('Flags');
+  const weighIns = rows_('WeighIns').filter(function (w) { return w.Removed !== 'TRUE'; });
+  const posts = rows_('Logs').filter(function (r) { return r.Date >= from; }).map(function (r) {
+    const v = logView_(r);
+    const mine = comments.filter(function (c) { return c.LogKey === v.key; });
+    v.cheers = mine.filter(function (c) { return c.Text === '👏'; }).length;
+    v.cheeredByMe = mine.some(function (c) { return c.Text === '👏' && c.Name === me.name; });
+    v.comments = mine.filter(function (c) { return c.Text !== '👏'; })
+      .map(function (c) { return { name: c.Name, text: c.Text }; });
+    v.weighed = weighIns.some(function (w) { return w.Name === v.name && w.Week === mondayOf_(v.date); });
+    v.mine = v.name === me.name;
+    v.flaggedByMe = flags.some(function (f) { return f.LogKey === v.key && f.FlaggedBy === me.name; });
+    return v;
+  });
+  posts.sort(function (x, y) { return (y.date + y.updatedAt).localeCompare(x.date + x.updatedAt); });
+  return posts;
+}
+
+function addComment(a, logKey, text) {
+  const me = auth_(a);
+  text = String(text || '').trim().slice(0, 280);
+  if (!text) return getFeed(a);
+  return withLock_(function () {
+    if (text === '👏') {
+      const already = rows_('Comments').some(function (c) {
+        return c.LogKey === logKey && c.Name === me.name && c.Text === '👏';
+      });
+      if (already) return getFeed(a);
+    }
+    appendRow_(sheet_('Comments'), [Utilities.getUuid(), logKey, me.name, text, nowIso_()]);
+    return getFeed(a);
+  });
+}
+
+function flagLog(a, logKey, reason) {
+  const me = auth_(a);
+  if (logKey.split('|')[1] === me.name) throw new Error("You can't question your own entry.");
+  return withLock_(function () {
+    const dup = rows_('Flags').some(function (f) {
+      return f.LogKey === logKey && f.FlaggedBy === me.name && f.Status === 'open';
+    });
+    if (!dup) {
+      appendRow_(sheet_('Flags'), [Utilities.getUuid(), logKey, me.name,
+        String(reason || '').trim().slice(0, 200), 'open', nowIso_(), '']);
+    }
+    return getFeed(a);
+  });
+}
+
+function getBoard(a, month) {
+  auth_(a);
+  month = month || today_().slice(0, 7);
+  const stats = monthStats_(month);
+  const ranked = stats.slice().sort(function (x, y) { return y.total - x.total; });
+  const topPts = ranked.length ? ranked[0].total : 0;
+  // Top Progress: % lost counts up to 4% a month (so crash dieting doesn't win);
+  // ties go to whoever has more points.
+  const prog = stats.filter(function (s) { return s.pct !== null && s.pct > 0; })
+    .sort(function (x, y) { return (Math.min(y.pct, 4) - Math.min(x.pct, 4)) || (y.total - x.total); });
+  const best = prog[0];
+  const progress = best ? prog.filter(function (s) {
+    return Math.min(s.pct, 4) === Math.min(best.pct, 4) && s.total === best.total;
+  }) : [];
+  return {
+    month: month,
+    rows: ranked,
+    champion: topPts > 0 ? ranked.filter(function (s) { return s.total === topPts; }).map(function (s) { return s.name; }) : [],
+    progress: progress.map(function (s) { return s.name; }),
+    topPct: best ? best.pct : null
+  };
+}
+
+function getMe(a) {
+  const me = auth_(a);
+  const month = today_().slice(0, 7);
+  const mine = monthStats_(month).find(function (s) { return s.name === me.name; });
+  const weighIns = rows_('WeighIns')
+    .filter(function (w) { return w.Name === me.name && w.Removed !== 'TRUE'; })
+    .map(function (w) { return { date: w.Date, kg: Number(w.WeightKg) }; })
+    .sort(function (x, y) { return y.date.localeCompare(x.date); });
+  return { name: me.name, isAdmin: me.isAdmin, month: month, stats: mine, weighIns: weighIns };
+}
+
+// ---------- Admin ----------
+function adminGet(a) {
+  requireAdmin_(a);
+  const logs = rows_('Logs');
+  const flags = rows_('Flags').filter(function (f) { return f.Status === 'open'; }).map(function (f) {
+    const r = logs.find(function (l) { return l.Date + '|' + l.Name === f.LogKey; });
+    return { id: f.Id, by: f.FlaggedBy, reason: f.Reason, at: f.CreatedAt, log: r ? logView_(r) : null };
+  });
+  const since = addDays_(today_(), -13);
+  const weighIns = rows_('WeighIns').filter(function (w) { return w.Date >= since; })
+    .map(function (w) {
+      return { key: w.Date + '|' + w.Name, date: w.Date, name: w.Name, kg: Number(w.WeightKg),
+               photoId: w.ScalePhotoId, removed: w.Removed === 'TRUE' };
+    })
+    .sort(function (x, y) { return y.date.localeCompare(x.date); });
+  return { flags: flags, weighIns: weighIns, locks: locks_(), sheetUrl: ss_().getUrl() };
+}
+
+function adminUnlock(a, name) {
+  requireAdmin_(a);
+  PropertiesService.getScriptProperties().deleteProperty(lockKey_(name));
+  return adminGet(a);
+}
+
+function adminPhoto(a, id) {
+  requireAdmin_(a);
+  const blob = DriveApp.getFileById(id).getBlob();
+  return 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(blob.getBytes());
+}
+
+function adminResolveFlag(a, flagId, action) {
+  const me = requireAdmin_(a);
+  return withLock_(function () {
+    const f = rows_('Flags').find(function (x) { return x.Id === flagId; });
+    if (!f) throw new Error('Flag not found.');
+    if (action === 'remove') {
+      const l = rows_('Logs').find(function (r) { return r.Date + '|' + r.Name === f.LogKey; });
+      if (l) {
+        const s = sheet_('Logs');
+        const col = SHEETS.Logs.indexOf('Removed') + 1;
+        s.getRange(l._row, col, 1, 2).setValues([['TRUE', 'Removed by ' + me.name + ': ' + f.Reason]]);
+      }
+    }
+    sheet_('Flags').getRange(f._row, SHEETS.Flags.indexOf('Status') + 1, 1, 1)
+      .setValue(action === 'remove' ? 'points removed' : 'dismissed');
+    sheet_('Flags').getRange(f._row, SHEETS.Flags.indexOf('ResolvedBy') + 1, 1, 1).setValue(me.name);
+    // Close any other open flags on the same entry too.
+    rows_('Flags').forEach(function (x) {
+      if (x.LogKey === f.LogKey && x.Status === 'open') {
+        sheet_('Flags').getRange(x._row, SHEETS.Flags.indexOf('Status') + 1, 1, 1).setValue('closed');
+      }
+    });
+    return adminGet(a);
+  });
+}
+
+function adminSetWeighInRemoved(a, key, removed) {
+  requireAdmin_(a);
+  return withLock_(function () {
+    const w = rows_('WeighIns').find(function (r) { return r.Date + '|' + r.Name === key; });
+    if (!w) throw new Error('Weigh-in not found.');
+    sheet_('WeighIns').getRange(w._row, SHEETS.WeighIns.indexOf('Removed') + 1, 1, 1).setValue(removed ? 'TRUE' : '');
+    return adminGet(a);
+  });
+}
+
+// =====================================================================
+// Scheduled jobs
+// =====================================================================
+function sendReminders() {
+  const date = today_();
+  const logged = rows_('Logs').filter(function (r) { return r.Date === date; }).map(function (r) { return r.Name; });
+  const url = ScriptApp.getService().getUrl();
+  activeMembers_().forEach(function (m) {
+    if (m.Email && logged.indexOf(m.Name) < 0) {
+      MailApp.sendEmail(m.Email, 'TrimCircle: don\'t forget today\'s log',
+        'Hi ' + m.Name + ',\n\nYou haven\'t logged today yet. It closes at midnight.\n\n' + url + '\n\n— TrimCircle');
+    }
+  });
+}
+
+function cleanupPhotos() {
+  const cutoff = addDays_(today_(), -PHOTO_KEEP_DAYS);
+  const s = sheet_('Logs');
+  const col = SHEETS.Logs.indexOf('MealPhotos') + 1;
+  rows_('Logs').forEach(function (r) {
+    if (r.Date >= cutoff) return;
+    const meals = parseMeals_(r.MealPhotos);
+    if (!meals.some(function (m) { return m.id; })) return;
+    meals.forEach(function (m) { trashFile_(m.id); m.id = ''; });  // points are kept
+    s.getRange(r._row, col, 1, 1).setValue(JSON.stringify(meals));
+  });
+}
+
+// =====================================================================
+// Scoring
+// =====================================================================
+function dayPoints_(l) {
+  if (l.removed) return 0;
+  let p = 2;                                                  // logged today
+  p += Math.min(4, Math.floor((l.water || 0) / 2));           // water
+  const steps = l.steps || 0, mins = l.activityMin || 0;
+  if (steps >= 10000 || mins >= 60) p += 5;                   // activity
+  else if (steps >= 7000 || mins >= 30) p += 3;
+  (l.meals || []).slice(0, 3).forEach(function (m) { p += m.b ? 2 : 1; });  // meals
+  return p;
+}
+
+function monthStats_(month) {
+  const today = today_();
+  const start = month + '-01';
+  const allLogs = rows_('Logs');
+  const weighIns = rows_('WeighIns').filter(function (w) { return w.Removed !== 'TRUE'; })
+    .sort(function (x, y) { return x.Date.localeCompare(y.Date); });
+  const days = daysInMonth_(month);
+
+  // Everyone active now, plus anyone who logged or weighed in that month
+  // (so past winners still show after they leave the group).
+  const names = activeMembers_().map(function (m) { return m.Name; });
+  allLogs.concat(weighIns).forEach(function (r) {
+    if (r.Date.slice(0, 7) === month && r.Name && names.indexOf(r.Name) < 0) names.push(r.Name);
+  });
+
+  return names.map(function (name) {
+    const mine = allLogs.filter(function (l) { return l.Name === name; });
+    const inMonth = mine.filter(function (l) { return l.Date.slice(0, 7) === month; });
+    const habit = inMonth.reduce(function (s, l) { return s + dayPoints_(logView_(l)); }, 0);
+
+    // Perfect weeks: Mon–Sun all logged, counted in the month its Sunday falls in.
+    const loggedDays = {};
+    mine.forEach(function (l) { if (l.Removed !== 'TRUE') loggedDays[l.Date] = true; });
+    let perfect = 0;
+    days.forEach(function (d) {
+      if (parseD_(d).getUTCDay() !== 0 || d > today) return;
+      let ok = true;
+      for (let i = 0; i < 7; i++) if (!loggedDays[addDays_(d, -i)]) ok = false;
+      if (ok) perfect++;
+    });
+
+    const myW = weighIns.filter(function (w) { return w.Name === name; });
+    const wMonth = myW.filter(function (w) { return w.Date.slice(0, 7) === month; });
+    const before = myW.filter(function (w) { return w.Date < start; });
+    const base = before.length ? before[before.length - 1] : wMonth[0];
+    const cur = wMonth.length ? wMonth[wMonth.length - 1] : null;
+    let kg = null, pct = null;
+    if (base && cur && base !== cur) {
+      const b = Number(base.WeightKg), c = Number(cur.WeightKg);
+      kg = Math.round((b - c) * 10) / 10;
+      pct = Math.round((b - c) / b * 1000) / 10;
+    }
+    const weighPts = 3 * wMonth.length;
+    const lossBonus = pct && pct > 0 ? Math.round(10 * Math.min(pct, 4)) : 0;
+
+    return {
+      name: name, habit: habit, weighPts: weighPts, perfectWeeks: perfect,
+      perfectPts: perfect * 10, lossBonus: lossBonus, kg: kg, pct: pct,
+      daysLogged: inMonth.filter(function (l) { return l.Removed !== 'TRUE'; }).length,
+      total: habit + weighPts + perfect * 10 + lossBonus
+    };
+  });
+}
+
+// =====================================================================
+// Demo data (for trying the app; refuses to touch a Sheet with real data)
+// =====================================================================
+function loadDemoData() {
+  if (!ss_()) setup();
+  if (rows_('Logs').length && setting_('Demo') !== 'TRUE') {
+    throw new Error('This Sheet already has real data. Load demo data only into a new, empty copy.');
+  }
+  clearTabs_();
+  setSetting_('Demo', 'TRUE');
+
+  let seed = 20261203;
+  const rnd = function () {             // repeatable "random" numbers
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+  const pick = function (arr) { return arr[Math.floor(rnd() * arr.length)]; };
+  const people = [
+    // name, PIN, admin, chance of logging each day, start kg, weekly loss kg
+    ['Demo Admin', '1111', 'TRUE', 0.9, 78, 0.5],
+    ['Asha', '2222', 'FALSE', 1.0, 72, 0.6],
+    ['Bina', '3333', 'FALSE', 0.85, 85, 0.4],
+    ['Chitra', '4444', 'FALSE', 0.75, 66, 0.3],
+    ['Divya', '5555', 'FALSE', 0.9, 91, 0.7],
+    ['Esha', '6666', 'FALSE', 0.65, 69, 1.4]
+  ];
+  writeRows_(sheet_('Members'), people.map(function (p) { return [p[0], p[1], '', p[2], 'TRUE']; }));
+
+  const today = today_();
+  const healthy = ['🥗', '🍲', '🥙', '🍛', '🥣', '🐟', '🥑'];
+  const treats = ['🍕', '🍔', '🍰', '🍟'];
+  const logs = [], weighIns = [], comments = [];
+  people.forEach(function (p) {
+    let kg = p[4];
+    for (let back = 20; back >= 0; back--) {
+      const date = addDays_(today, -back);
+      if (parseD_(date).getUTCDay() === 2) {                 // Tuesday weigh-in
+        weighIns.push([date, p[0], String(Math.round(kg * 100) / 100), '', mondayOf_(date), date + 'T07:30:00', '']);
+        kg -= p[5] * (0.6 + rnd() * 0.8);
+      }
+      if (rnd() > p[3] && back > 0) continue;               // skipped a day
+      const meals = [];
+      const n = back === 0 ? 1 + Math.floor(rnd() * 2) : 1 + Math.floor(rnd() * 3);
+      for (let i = 0; i < n; i++) {
+        const ok = rnd() < 0.7;
+        meals.push({ id: '', b: ok, e: ok ? pick(healthy) : pick(treats) });
+      }
+      const water = 3 + Math.floor(rnd() * 8);
+      const steps = 2500 + Math.floor(rnd() * 9500);
+      const mins = rnd() < 0.5 ? 0 : 15 + Math.floor(rnd() * 50);
+      logs.push([date, p[0], water, mins, steps, JSON.stringify(meals),
+        date + 'T' + String(8 + Math.floor(rnd() * 13)).padStart(2, '0') + ':15:00', '', '']);
+    }
+  });
+  const recent = logs.filter(function (l) { return l[0] >= addDays_(today, -2); });
+  const notes = ['Great job! 💪', 'Love that plate 🥗', 'Keep going!', 'So consistent 👏', 'Inspiring!'];
+  recent.forEach(function (l, i) {
+    const other = people[(i + 1) % people.length][0];
+    if (other === l[1]) return;
+    comments.push([Utilities.getUuid(), l[0] + '|' + l[1], other, '👏', l[6]]);
+    const third = people[(i + 3) % people.length][0];
+    if (i % 2 === 0 && third !== l[1]) comments.push([Utilities.getUuid(), l[0] + '|' + l[1], third, pick(notes), l[6]]);
+  });
+  writeRows_(sheet_('Logs'), logs);
+  writeRows_(sheet_('WeighIns'), weighIns);
+  writeRows_(sheet_('Comments'), comments);
+
+  const divya = logs.filter(function (l) { return l[1] === 'Divya'; }).pop();
+  if (divya) {
+    writeRows_(sheet_('Flags'), [[Utilities.getUuid(), divya[0] + '|Divya', 'Bina',
+      'Lots of steps but no exercise minutes? Just checking 🙂', 'open', today + 'T09:00:00', '']]);
+  }
+  Logger.log('Demo data loaded. Sign in as "Demo Admin" (PIN 1111) or "Asha" (PIN 2222).');
+}
+
+function clearDemoData() {
+  if (setting_('Demo') !== 'TRUE') throw new Error('This Sheet has real data, so nothing was cleared.');
+  clearTabs_();
+  writeRows_(sheet_('Members'), [['Example Admin', '1234', '', 'TRUE', 'TRUE']]);
+  setSetting_('Demo', 'FALSE');
+  Logger.log('Demo data cleared. Add your real members in the Members tab.');
+}
+
+function clearTabs_() {
+  ['Members', 'Logs', 'WeighIns', 'Comments', 'Flags'].forEach(function (n) {
+    const s = sheet_(n);
+    if (s.getLastRow() > 1) s.getRange(2, 1, s.getLastRow() - 1, SHEETS[n].length).clearContent();
+  });
+}
+
+// =====================================================================
+// Helpers
+// =====================================================================
+function auth_(a) {
+  const name = String((a && a.name) || '').trim();
+  const pin = String((a && a.pin) || '').trim();
+  const generic = 'Name or PIN not recognised.';
+  const m = activeMembers_().find(function (r) { return r.Name.toLowerCase() === name.toLowerCase(); });
+  if (!m) throw new Error(generic);   // same message, so outsiders can't tell which names exist
+
+  const props = PropertiesService.getScriptProperties();
+  const key = lockKey_(m.Name);
+  const now = Date.now();
+  const st = JSON.parse(props.getProperty(key) || '{"fails":0,"until":0,"last":0}');
+  if (st.until > now) throw new Error(lockMsg_(st));
+  if (st.last && now - st.last > 24 * 3600 * 1000) st.fails = 0;          // old mistakes are forgiven
+  if (st.until && st.until <= now && st.fails >= LOCK_LONG_AFTER) st.fails = LOCK_SHORT_AFTER;
+
+  if (String(m.PIN).trim() !== pin) {
+    st.fails++;
+    st.last = now;
+    if (st.fails >= LOCK_LONG_AFTER) {
+      st.fails = LOCK_LONG_AFTER;
+      st.until = now + 24 * 3600 * 1000;
+      alertAdmins_(m.Name, '24 hours');
+    } else if (st.fails === LOCK_SHORT_AFTER) {
+      st.until = now + 15 * 60 * 1000;
+      alertAdmins_(m.Name, '15 minutes');
+    }
+    props.setProperty(key, JSON.stringify(st));
+    throw new Error(st.until > now ? lockMsg_(st) : generic);
+  }
+  if (st.fails || st.until) props.deleteProperty(key);
+  return { name: m.Name, isAdmin: String(m.IsAdmin).toUpperCase() === 'TRUE', email: m.Email };
+}
+
+function lockKey_(name) { return 'lock_' + String(name).trim().toLowerCase(); }
+
+function lockMsg_(st) {
+  return st.fails >= LOCK_LONG_AFTER
+    ? 'Too many wrong PINs. This name is locked for 24 hours. Ask the admin to unlock it.'
+    : 'Too many wrong PINs. Please try again in 15 minutes.';
+}
+
+function locks_() {
+  const all = PropertiesService.getScriptProperties().getProperties();
+  const now = Date.now();
+  return activeMembers_().map(function (m) {
+    const raw = all[lockKey_(m.Name)];
+    if (!raw) return null;
+    const st = JSON.parse(raw);
+    return st.until > now ? { name: m.Name, until: new Date(st.until).toISOString(), long: st.fails >= LOCK_LONG_AFTER } : null;
+  }).filter(function (x) { return x; });
+}
+
+function alertAdmins_(name, howLong) {
+  const url = ScriptApp.getService().getUrl();
+  activeMembers_().forEach(function (m) {
+    if (String(m.IsAdmin).toUpperCase() === 'TRUE' && m.Email) {
+      try {
+        MailApp.sendEmail(m.Email, 'TrimCircle: "' + name + '" locked for ' + howLong,
+          'Someone typed the wrong PIN for "' + name + '" too many times, so that name is locked for ' + howLong + '.\n\n' +
+          'If it was her, you can unlock it in the Admin tab: ' + url + '\n\nIf it wasn\'t her, consider giving her a new PIN in the Members tab.');
+      } catch (e) { /* email quota reached; the lock still works */ }
+    }
+  });
+}
+
+function requireAdmin_(a) {
+  const me = auth_(a);
+  if (!me.isAdmin) throw new Error('Admins only.');
+  return me;
+}
+
+function activeMembers_() {
+  return rows_('Members').filter(function (r) {
+    return r.Name.trim() && String(r.Active).toUpperCase() !== 'FALSE';
+  }).map(function (r) { r.Name = r.Name.trim(); return r; });
+}
+
+function logView_(r) {
+  const meals = parseMeals_(r.MealPhotos);
+  const v = {
+    key: r.Date + '|' + r.Name, date: r.Date, name: r.Name,
+    water: Number(r.Water) || 0, activityMin: Number(r.ActivityMin) || 0, steps: Number(r.Steps) || 0,
+    meals: meals.map(function (m) { return { b: !!m.b, id: m.id || '', e: m.e || '' }; }),
+    updatedAt: r.UpdatedAt || '', removed: r.Removed === 'TRUE', removedNote: r.RemovedNote || ''
+  };
+  v.points = dayPoints_(v);
+  return v;
+}
+
+function parseMeals_(s) {
+  try { const v = JSON.parse(s || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+}
+
+function savePhoto_(dataUrl, name, kind) {
+  const m = /^data:(image\/[\w+.-]+);base64,(.+)$/.exec(String(dataUrl || ''));
+  if (!m) throw new Error('That photo could not be read.');
+  const bytes = Utilities.base64Decode(m[2]);
+  if (bytes.length > 2 * 1024 * 1024) throw new Error('Photo is too large.');
+  const blob = Utilities.newBlob(bytes, m[1], today_() + '_' + name + '_' + kind + '_' + Date.now() + '.jpg');
+  const folderId = setting_(kind === 'scale' ? 'ScaleFolderId' : 'MealFolderId');
+  const f = DriveApp.getFolderById(folderId).createFile(blob);
+  // Meal photos: viewable only by someone holding the exact link (the app).
+  // Scale photos stay private; only the admin sees them through the app.
+  if (kind === 'meal') f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return f.getId();
+}
+
+function trashFile_(id) {
+  if (!id) return;
+  try { DriveApp.getFileById(id).setTrashed(true); } catch (e) { /* already gone */ }
+}
+
+function ss_() {
+  const active = SpreadsheetApp.getActive();
+  if (active) return active;
+  const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  return id ? SpreadsheetApp.openById(id) : null;
+}
+
+function sheet_(name) {
+  const ss = ss_();
+  if (!ss) throw new Error('Setup has not been run yet.');
+  return ss.getSheetByName(name);
+}
+
+function rows_(name) {
+  const s = sheet_(name);
+  const v = s.getDataRange().getDisplayValues();
+  const h = v.shift() || [];
+  return v.map(function (r, i) {
+    const o = { _row: i + 2 };
+    h.forEach(function (k, j) { o[k] = String(r[j] == null ? '' : r[j]); });
+    return o;
+  });
+}
+
+function appendRow_(s, vals) {
+  const r = s.getLastRow() + 1;
+  if (r > s.getMaxRows()) s.insertRowsAfter(s.getMaxRows(), 500);
+  writeRow_(s, r, vals);
+}
+
+function writeRows_(s, list) {
+  if (!list.length) return;
+  const r = s.getLastRow() + 1;
+  if (r + list.length > s.getMaxRows()) s.insertRowsAfter(s.getMaxRows(), list.length + 500);
+  const rg = s.getRange(r, 1, list.length, list[0].length);
+  rg.setNumberFormat('@');
+  rg.setValues(list.map(function (row) { return row.map(function (x) { return x == null ? '' : String(x); }); }));
+}
+
+function writeRow_(s, r, vals) {
+  const rg = s.getRange(r, 1, 1, vals.length);
+  rg.setNumberFormat('@');
+  rg.setValues([vals.map(function (x) { return x == null ? '' : String(x); })]);
+}
+
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+function setting_(key) {
+  const r = rows_('Settings').find(function (x) { return x.Key === key; });
+  return r ? r.Value : '';
+}
+
+function setSetting_(key, value) {
+  const r = rows_('Settings').find(function (x) { return x.Key === key; });
+  if (r) writeRow_(sheet_('Settings'), r._row, [key, value]); else appendRow_(sheet_('Settings'), [key, value]);
+}
+
+function clampInt_(v, lo, hi) {
+  const n = Math.floor(Number(v) || 0);
+  return Math.max(lo, Math.min(hi, n));
+}
+
+function today_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'); }
+function nowIso_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm:ss"); }
+function parseD_(s) { const p = s.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2])); }
+function fmtD_(d) { return d.toISOString().slice(0, 10); }
+function addDays_(s, n) { const d = parseD_(s); d.setUTCDate(d.getUTCDate() + n); return fmtD_(d); }
+function mondayOf_(s) { const d = parseD_(s); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return fmtD_(d); }
+function daysInMonth_(month) {
+  const out = [];
+  let d = month + '-01';
+  while (d.slice(0, 7) === month) { out.push(d); d = addDays_(d, 1); }
+  return out;
+}
+
+return {setup: setup, loadDemoData: loadDemoData, login: login, getToday: getToday, saveLog: saveLog, saveWeighIn: saveWeighIn, getFeed: getFeed, addComment: addComment, flagLog: flagLog, getBoard: getBoard, getMe: getMe, adminGet: adminGet, adminPhoto: adminPhoto, adminResolveFlag: adminResolveFlag, adminSetWeighInRemoved: adminSetWeighInRemoved, adminUnlock: adminUnlock};
+})(GAS.SpreadsheetApp, GAS.PropertiesService, GAS.Session, GAS.Utilities, GAS.DriveApp, GAS.LockService, GAS.MailApp, GAS.ScriptApp, GAS.HtmlService, GAS.Logger);
+
+BACKEND.setup();
+BACKEND.loadDemoData();
+window.google = { script: { get run() {
+  var ok = function () {}, bad = function () {}, px;
+  var r = { withSuccessHandler: function (f) { ok = f; return px; }, withFailureHandler: function (f) { bad = f; return px; } };
+  px = new Proxy(r, { get: function (t, k) {
+    if (k in t) return t[k];
+    return function () {
+      var args = JSON.parse(JSON.stringify([].slice.call(arguments)));
+      setTimeout(function () {
+        try { var res = BACKEND[k].apply(null, args); ok(res === undefined ? undefined : JSON.parse(JSON.stringify(res))); }
+        catch (e) { bad(e); }
+      }, 150);
+    };
+  } });
+  return px;
+} } };
+
+</script>
+<script>
+// ---------------- state ----------------
+const S = { auth: null, me: null, tab: 'today', pending: [], month: null };
+
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+
+function api(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (res, rej) {
+    google.script.run.withSuccessHandler(res).withFailureHandler(function (e) { rej(e); })[fn].apply(null, args);
+  });
+}
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+function $(id) { return document.getElementById(id); }
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
+function errMsg(e) { return (e && e.message) ? e.message.replace(/^Exception:\s*/, '') : 'Something went wrong. Please try again.'; }
+function spin() { $('app').innerHTML = '<div class="spinner"></div>'; }
+function photoUrl(id) { if (window.DEMO_PHOTOS && DEMO_PHOTOS[id]) return DEMO_PHOTOS[id]; return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w800'; }
+function fmtDate(d) { const p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); }
+function unit() { return store('tc_unit') || 'kg'; }
+function showW(kg) { return unit() === 'lb' ? (kg / 0.45359237).toFixed(1) + ' lb' : kg.toFixed(1) + ' kg'; }
+function lossTxt(kg) { if (kg === null) return '—'; const v = unit() === 'lb' ? kg / 0.45359237 : kg; return (v > 0 ? '−' : '+') + Math.abs(v).toFixed(1) + ' ' + unit(); }
+
+function mealTile(m) {
+  const tag = m.b ? '<span class="pill tag">Balanced</span>' : '<span class="pill grey tag">Meal</span>';
+  if (m.e && !m.id) return '<div class="meal"><div class="gone" style="font-size:46px">' + esc(m.e) + '</div>' + tag + '</div>';
+  const inner = m.id ? '<img loading="lazy" src="' + photoUrl(m.id) + '" onerror="this.onerror=null;this.src=\'https://lh3.googleusercontent.com/d/' + encodeURIComponent(m.id) + '\'">'
+                     : '<div class="gone">photo expired</div>';
+  return '<div class="meal">' + inner + tag + '</div>';
+}
+
+// ---------------- photo compression ----------------
+function compress(file, max, q) {
+  max = max || 1280; q = q || 0.72;
+  return new Promise(function (res, rej) {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = function () {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = function () { rej(new Error('Could not read that photo. Try another one.')); };
+    img.src = url;
+  });
+}
+
+// ---------------- login ----------------
+async function boot() {
+  const saved = store('tc_auth');
+  if (saved) {
+    try { S.auth = JSON.parse(saved); S.me = await api('login', S.auth); return start(); }
+    catch (e) { store('tc_auth', null); }
+  }
+  showLogin();
+}
+
+function showLogin(msg) {
+  $('nav').classList.add('hidden'); $('hello').textContent = '';
+  const demo = window.DEMO_ACCOUNTS || [];
+  $('app').innerHTML =
+    '<div class="card"><h2>Welcome to TrimCircle</h2><p class="muted">Sign in with your name and 4-digit PIN.</p>' +
+    '<div class="field"><label>Your name</label><input id="lname" autocomplete="username" autocapitalize="words" spellcheck="false"></div>' +
+    '<div class="field"><label>PIN</label><input id="lpin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password"></div>' +
+    (msg ? '<p class="pill warn">' + esc(msg) + '</p>' : '') +
+    '<button class="btn" id="lgo">Sign in</button></div>' +
+    (demo.length ? '<div class="card"><h3>Demo accounts</h3>' + demo.map(function (d, i) {
+      return '<button class="btn-ghost" style="width:100%;margin-top:8px" data-demo="' + i + '">' + esc(d.label) + '</button>';
+    }).join('') + '<p class="muted" style="margin-bottom:0">Sample data only. Changes reset when you refresh.</p></div>' : '');
+  const go = async function () {
+    const btn = $('lgo');
+    const a = { name: $('lname').value.trim(), pin: $('lpin').value.trim() };
+    if (!a.name || !a.pin) return toast('Enter your name and PIN.');
+    btn.disabled = true; btn.textContent = 'Signing in…';
+    try { S.me = await api('login', a); S.auth = { name: S.me.name, pin: a.pin }; store('tc_auth', JSON.stringify(S.auth)); start(); }
+    catch (e) { showLogin(errMsg(e)); }
+  };
+  $('lgo').onclick = go;
+  $('lpin').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  document.querySelectorAll('[data-demo]').forEach(function (b) {
+    b.onclick = function () { const d = demo[+b.dataset.demo]; $('lname').value = d.name; $('lpin').value = d.pin; go(); };
+  });
+}
+
+function start() {
+  $('hello').textContent = 'Hi, ' + S.me.name;
+  $('nav').classList.remove('hidden');
+  $('navAdmin').classList.toggle('hidden', !S.me.isAdmin);
+  go('today');
+}
+
+document.querySelectorAll('nav button').forEach(function (b) { b.onclick = function () { go(b.dataset.tab); }; });
+
+function go(tab) {
+  S.tab = tab;
+  document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
+  window.scrollTo(0, 0);
+  ({ today: renderToday, feed: renderFeed, board: renderBoard, me: renderMe, admin: renderAdmin })[tab]();
+}
+
+// ---------------- TODAY ----------------
+async function renderToday() {
+  spin();
+  let t;
+  try { t = await api('getToday', S.auth); } catch (e) { return fail(e); }
+  const l = t.log || { water: 0, activityMin: 0, steps: 0, meals: [] };
+  const mealsLeft = 3 - l.meals.length - S.pending.length;
+  $('app').innerHTML =
+    '<div class="card row"><div><h3>' + esc(fmtDate(t.date)) + '</h3><div class="muted">Points today · closes at midnight</div></div>' +
+      '<div class="big">' + t.points + '<span class="muted" style="font-size:14px">/17</span></div></div>' +
+
+    '<div class="card"><h2>💧 Water</h2><div class="row"><span class="muted">Glasses today</span>' +
+      '<div class="stepper"><button id="wm">−</button><b id="wv">' + l.water + '</b><button id="wp">+</button></div></div></div>' +
+
+    '<div class="card"><h2>🚶 Activity</h2><div class="grid2">' +
+      '<div><label>Minutes of exercise</label><input id="mins" type="number" inputmode="numeric" min="0" value="' + (l.activityMin || '') + '"></div>' +
+      '<div><label>Steps</label><input id="steps" type="number" inputmode="numeric" min="0" value="' + (l.steps || '') + '"></div>' +
+    '</div></div>' +
+
+    '<div class="card"><div class="row"><h2>🍽️ Meals</h2><span class="muted">' + (l.meals.length + S.pending.length) + ' of 3</span></div>' +
+      (l.meals.length + S.pending.length ? '<div class="meals">' + l.meals.map(mealTile).join('') +
+        S.pending.map(function (p) { return '<div class="meal"><img src="' + p.data + '"><span class="pill grey tag">not saved</span></div>'; }).join('') + '</div>' : '<p class="muted">No meals yet today.</p>') +
+      (mealsLeft > 0 ? '<div style="margin-top:10px"><input type="file" id="mealFile" accept="image/*" class="hidden"><button class="btn-ghost" style="width:100%" id="addMeal">+ Add meal photo</button></div>' +
+        '<div id="mealCheck" class="hidden"><img id="mealPrev" class="preview"><p class="muted" style="margin:8px 0 2px">Is your plate balanced? Tick what\'s true:</p>' +
+        '<div class="checks"><label><input type="checkbox" class="pc"> About half vegetables / fruit</label>' +
+        '<label><input type="checkbox" class="pc"> About a quarter protein</label>' +
+        '<label><input type="checkbox" class="pc"> About a quarter grains / carbs</label></div>' +
+        '<button class="btn-ghost" style="width:100%" id="keepMeal">Add this meal</button></div>' : '') +
+    '</div>' +
+
+    '<button class="btn" id="saveLog">Save today\'s log</button>' +
+    '<p class="center"><button class="link" onclick="showHelp()">How points work</button></p>' +
+
+    '<div class="card"><h2>⚖️ Weekly weigh-in</h2>' +
+      (t.weighedThisWeek ? '<p><span class="pill">✓ Done this week</span></p><p class="muted">You can redo it this week if you made a mistake.</p><button class="btn-ghost btn-sm" id="redoW">Redo weigh-in</button>' : '') +
+      '<div id="wForm" class="' + (t.weighedThisWeek ? 'hidden' : '') + '">' +
+        '<div class="grid2"><div><label>Weight</label><input id="wt" type="number" inputmode="decimal" step="0.1"></div>' +
+        '<div><label>Unit</label><select id="wu"><option value="kg">kg</option><option value="lb">lb</option></select></div></div>' +
+        '<div class="field"><label>Photo of the scale (only the admin sees this)</label><input id="scaleFile" type="file" accept="image/*"></div>' +
+        '<button class="btn" id="saveW">Save weigh-in</button></div>' +
+    '</div>';
+
+  let water = l.water;
+  $('wm').onclick = function () { water = Math.max(0, water - 1); $('wv').textContent = water; };
+  $('wp').onclick = function () { water = Math.min(20, water + 1); $('wv').textContent = water; };
+  $('wu').value = unit();
+  $('wu').onchange = function () { store('tc_unit', this.value); };
+  if ($('redoW')) $('redoW').onclick = function () { $('wForm').classList.remove('hidden'); this.classList.add('hidden'); };
+
+  let chosen = null;
+  if ($('addMeal')) {
+    $('addMeal').onclick = function () { $('mealFile').click(); };
+    $('mealFile').onchange = async function () {
+      if (!this.files[0]) return;
+      try { chosen = await compress(this.files[0]); } catch (e) { return toast(errMsg(e)); }
+      $('mealPrev').src = chosen; $('mealCheck').classList.remove('hidden'); $('addMeal').classList.add('hidden');
+    };
+    $('keepMeal').onclick = function () {
+      const balanced = Array.prototype.every.call(document.querySelectorAll('.pc'), function (c) { return c.checked; });
+      S.pending.push({ data: chosen, balanced: balanced });
+      saveNow();  // save straight away so the photo isn't lost
+    };
+  }
+
+  async function saveNow() {
+    const btn = $('saveLog'); btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      await api('saveLog', S.auth, {
+        water: water, activityMin: $('mins').value, steps: $('steps').value,
+        newMeals: S.pending.map(function (p) { return { data: p.data, balanced: p.balanced }; })
+      });
+      S.pending = [];
+      toast('Saved ✓');
+      renderToday();
+    } catch (e) { btn.disabled = false; btn.textContent = 'Save today\'s log'; toast(errMsg(e)); }
+  }
+  $('saveLog').onclick = saveNow;
+
+  $('saveW').onclick = async function () {
+    const f = $('scaleFile').files[0];
+    if (!$('wt').value) return toast('Enter your weight.');
+    if (!f) return toast('Add a photo of the scale.');
+    this.disabled = true; this.textContent = 'Saving…';
+    try {
+      const photo = await compress(f, 1024, 0.7);
+      await api('saveWeighIn', S.auth, { weight: $('wt').value, unit: $('wu').value, photo: photo });
+      toast('Weigh-in saved ✓'); renderToday();
+    } catch (e) { this.disabled = false; this.textContent = 'Save weigh-in'; toast(errMsg(e)); }
+  };
+}
+
+// ---------------- FEED ----------------
+async function renderFeed() {
+  spin();
+  let posts;
+  try { posts = await api('getFeed', S.auth); } catch (e) { return fail(e); }
+  drawFeed(posts);
+}
+
+function drawFeed(posts) {
+  if (!posts.length) { $('app').innerHTML = '<div class="card center muted">No logs yet. Be the first today!</div>'; return; }
+  let html = '', lastDate = '';
+  posts.forEach(function (p) {
+    if (p.date !== lastDate) { html += '<h3 style="margin:14px 4px 8px">' + esc(fmtDate(p.date)) + '</h3>'; lastDate = p.date; }
+    html += '<div class="card">' +
+      '<div class="post-head"><b>' + esc(p.name) + '</b>' +
+        (p.removed ? '<span class="pill warn">points removed</span>' : '<span class="pill">' + p.points + ' pts</span>') + '</div>' +
+      '<div class="stats">' +
+        '<span class="pill grey">💧 ' + p.water + ' glasses</span>' +
+        (p.activityMin ? '<span class="pill grey">🏃 ' + p.activityMin + ' min</span>' : '') +
+        (p.steps ? '<span class="pill grey">👟 ' + p.steps.toLocaleString() + ' steps</span>' : '') +
+        (p.weighed ? '<span class="pill grey">⚖️ weighed in this week</span>' : '') +
+      '</div>' +
+      (p.meals.length ? '<div class="meals">' + p.meals.map(mealTile).join('') + '</div>' : '') +
+      (p.comments.length ? '<div style="margin-top:8px">' + p.comments.map(function (c) { return '<div class="comment"><b>' + esc(c.name) + '</b>' + esc(c.text) + '</div>'; }).join('') + '</div>' : '') +
+      '<div class="actions">' +
+        '<button class="btn-ghost btn-sm" data-cheer="' + esc(p.key) + '"' + (p.cheeredByMe || p.mine ? ' disabled' : '') + '>👏 ' + (p.cheers || '') + '</button>' +
+        '<input placeholder="Add a comment…" maxlength="280" enterkeyhint="send" data-cin="' + esc(p.key) + '">' +
+        (p.mine ? '' : '<button class="btn-sm" style="background:none" title="Question this entry" data-flag="' + esc(p.key) + '"' + (p.flaggedByMe ? ' disabled' : '') + '>🚩</button>') +
+      '</div></div>';
+  });
+  $('app').innerHTML = html;
+
+  document.querySelectorAll('[data-cheer]').forEach(function (b) {
+    b.onclick = async function () { b.disabled = true; try { drawFeed(await api('addComment', S.auth, b.dataset.cheer, '👏')); } catch (e) { toast(errMsg(e)); } };
+  });
+  document.querySelectorAll('[data-cin]').forEach(function (inp) {
+    inp.onkeydown = async function (ev) {
+      if (ev.key !== 'Enter' || !inp.value.trim()) return;
+      inp.disabled = true;
+      try { drawFeed(await api('addComment', S.auth, inp.dataset.cin, inp.value)); } catch (e) { inp.disabled = false; toast(errMsg(e)); }
+    };
+  });
+  document.querySelectorAll('[data-flag]').forEach(function (b) {
+    b.onclick = function () {
+      openModal('<h2>🚩 Question this entry</h2><p class="muted">The admin will review it privately. Your name is shown to the admin only.</p>' +
+        '<div class="field"><label>What looks wrong?</label><textarea id="freason" rows="3" maxlength="200"></textarea></div>' +
+        '<button class="btn" id="fsend">Send to admin</button><p class="center"><button class="link" onclick="closeModal()">Cancel</button></p>');
+      $('fsend').onclick = async function () {
+        this.disabled = true;
+        try { drawFeed(await api('flagLog', S.auth, b.dataset.flag, $('freason').value)); closeModal(); toast('Sent to the admin'); }
+        catch (e) { this.disabled = false; toast(errMsg(e)); }
+      };
+    };
+  });
+}
+
+// ---------------- BOARD ----------------
+async function renderBoard() {
+  spin();
+  const now = new Date();
+  const thisM = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const lastM = prev.getFullYear() + '-' + String(prev.getMonth() + 1).padStart(2, '0');
+  S.month = S.month || thisM;
+  let b;
+  try { b = await api('getBoard', S.auth, S.month); } catch (e) { return fail(e); }
+  const mName = function (m) { const p = m.split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }); };
+  $('app').innerHTML =
+    '<div class="card row"><select id="mpick"><option value="' + thisM + '">' + mName(thisM) + '</option><option value="' + lastM + '">' + mName(lastM) + '</option></select></div>' +
+    '<div class="grid2">' +
+      '<div class="card award"><span class="i">🏆</span><div><h3>Habit Champion</h3><b>' + (b.champion.length ? esc(b.champion.join(' & ')) : '—') + '</b><div class="muted">most points</div></div></div>' +
+      '<div class="card award"><span class="i">📉</span><div><h3>Top Progress</h3><b>' + (b.progress.length ? esc(b.progress.join(' & ')) : '—') + '</b><div class="muted">' + (b.topPct ? b.topPct + '% lost' : 'needs 2 weigh-ins') + '</div></div></div>' +
+    '</div>' +
+    '<div class="card"><table><tr><th>#</th><th>Name</th><th class="n">Points</th><th class="n">Lost</th><th class="n">%</th></tr>' +
+      b.rows.map(function (r, i) {
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) + '</td><td class="n"><b>' + r.total + '</b></td><td class="n">' + lossTxt(r.kg) + '</td><td class="n">' + (r.pct === null ? '—' : r.pct + '%') + '</td></tr>';
+      }).join('') +
+    '</table><p class="muted">Top Progress goes to the highest % lost (weigh-ins with a scale photo). Loss counts up to 4% a month; ties go to more points.</p>' +
+    '<p class="center"><button class="link" onclick="showHelp()">How points work</button></p></div>';
+  $('mpick').value = S.month;
+  $('mpick').onchange = function () { S.month = this.value; renderBoard(); };
+}
+
+// ---------------- ME ----------------
+async function renderMe() {
+  spin();
+  let m;
+  try { m = await api('getMe', S.auth); } catch (e) { return fail(e); }
+  const s = m.stats || { habit: 0, weighPts: 0, perfectPts: 0, perfectWeeks: 0, lossBonus: 0, total: 0, daysLogged: 0, kg: null, pct: null };
+  $('app').innerHTML =
+    '<div class="card"><h3>This month</h3><div class="big">' + s.total + ' <span class="muted" style="font-size:14px">points</span></div>' +
+      '<table class="help" style="margin-top:10px">' +
+        '<tr><td>Daily habits (' + s.daysLogged + ' days logged)</td><td>' + s.habit + '</td></tr>' +
+        '<tr><td>Weekly weigh-ins</td><td>' + s.weighPts + '</td></tr>' +
+        '<tr><td>Perfect weeks (' + s.perfectWeeks + ')</td><td>' + s.perfectPts + '</td></tr>' +
+        '<tr><td>Weight-loss bonus</td><td>' + s.lossBonus + '</td></tr>' +
+      '</table>' +
+      '<p class="muted">Lost this month: ' + lossTxt(s.kg) + (s.pct !== null ? ' (' + s.pct + '%)' : '') + '</p></div>' +
+    '<div class="card"><h3>My weigh-ins (only you see these)</h3>' +
+      (m.weighIns.length ? '<table>' + m.weighIns.map(function (w) { return '<tr><td>' + esc(fmtDate(w.date)) + '</td><td class="n">' + showW(w.kg) + '</td></tr>'; }).join('') + '</table>' : '<p class="muted">No weigh-ins yet.</p>') +
+    '</div>' +
+    '<div class="card"><button class="btn-ghost" style="width:100%" onclick="showHelp()">How points work</button>' +
+      '<button class="btn-ghost" style="width:100%;margin-top:8px" id="logout">Sign out</button></div>';
+  $('logout').onclick = function () { store('tc_auth', null); S.auth = null; S.me = null; showLogin(); };
+}
+
+// ---------------- ADMIN ----------------
+async function renderAdmin() {
+  spin();
+  let d;
+  try { d = await api('adminGet', S.auth); } catch (e) { return fail(e); }
+  drawAdmin(d);
+}
+
+function drawAdmin(d) {
+  $('app').innerHTML =
+    (d.locks.length ? '<div class="card"><h2>🔒 Locked names</h2>' + d.locks.map(function (l) {
+      return '<div class="row" style="border-top:1px solid var(--line);padding:8px 0"><div><b>' + esc(l.name) + '</b>' +
+        '<div class="muted">Too many wrong PINs · ' + (l.long ? '24-hour lock' : '15-minute lock') + '</div></div>' +
+        '<button class="btn-ghost btn-sm" data-unlock="' + esc(l.name) + '">Unlock</button></div>';
+    }).join('') + '<p class="muted">If it wasn\'t her, give her a new PIN in the Members tab.</p></div>' : '') +
+    '<div class="card"><h2>🚩 Questions to review (' + d.flags.length + ')</h2>' +
+      (d.flags.length ? d.flags.map(function (f) {
+        const l = f.log;
+        return '<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">' +
+          '<div><b>' + esc(f.by) + '</b> questioned <b>' + esc(l ? l.name : '?') + '</b> · ' + esc(l ? fmtDate(l.date) : '') + '</div>' +
+          '<p class="muted">"' + esc(f.reason || 'no reason given') + '"</p>' +
+          (l ? '<div class="stats"><span class="pill grey">' + l.points + ' pts</span><span class="pill grey">💧 ' + l.water + '</span><span class="pill grey">🏃 ' + l.activityMin + ' min</span><span class="pill grey">👟 ' + l.steps + '</span></div>' +
+               (l.meals.length ? '<div class="meals">' + l.meals.map(mealTile).join('') + '</div>' : '') : '') +
+          '<div class="grid2" style="margin-top:8px"><button class="btn-ghost btn-sm" data-dismiss="' + f.id + '">Looks fine</button>' +
+          '<button class="btn-sm" style="background:#fbe9e1;color:var(--warn);font-weight:600" data-remove="' + f.id + '">Remove day\'s points</button></div></div>';
+      }).join('') : '<p class="muted">Nothing to review.</p>') +
+    '</div>' +
+    '<div class="card"><h2>⚖️ Weigh-ins (last 2 weeks)</h2>' +
+      (d.weighIns.length ? d.weighIns.map(function (w) {
+        return '<div class="row" style="border-top:1px solid var(--line);padding:8px 0"><div><b>' + esc(w.name) + '</b> · ' + esc(fmtDate(w.date)) +
+          '<div class="muted">' + showW(w.kg) + (w.removed ? ' · <span class="pill warn">rejected</span>' : '') + '</div></div>' +
+          '<div>' + (w.photoId ? '<button class="btn-ghost btn-sm" data-photo="' + esc(w.photoId) + '">Photo</button> ' : '<span class="muted">no photo</span> ') +
+          '<button class="btn-sm" style="background:none;color:var(--warn)" data-wkey="' + esc(w.key) + '" data-wrm="' + (w.removed ? '0' : '1') + '">' + (w.removed ? 'Restore' : 'Reject') + '</button></div></div>';
+      }).join('') : '<p class="muted">No weigh-ins yet.</p>') +
+    '</div>' +
+    '<div class="card"><p class="muted">Add or remove members, or reset a PIN, in the Members tab of the Google Sheet.</p>' +
+      '<a class="btn-ghost" style="display:block;text-align:center;padding:11px;border-radius:10px;text-decoration:none" href="' + esc(d.sheetUrl) + '" target="_blank">Open the Google Sheet</a></div>';
+
+  document.querySelectorAll('[data-dismiss],[data-remove]').forEach(function (b) {
+    b.onclick = async function () {
+      const remove = !!b.dataset.remove;
+      b.disabled = true;
+      try { drawAdmin(await api('adminResolveFlag', S.auth, b.dataset.dismiss || b.dataset.remove, remove ? 'remove' : 'dismiss')); toast('Done'); }
+      catch (e) { b.disabled = false; toast(errMsg(e)); }
+    };
+  });
+  document.querySelectorAll('[data-photo]').forEach(function (b) {
+    b.onclick = async function () {
+      openModal('<div class="spinner"></div>');
+      try { const src = await api('adminPhoto', S.auth, b.dataset.photo); openModal('<img src="' + src + '" style="width:100%;border-radius:10px"><p class="center"><button class="link" onclick="closeModal()">Close</button></p>'); }
+      catch (e) { closeModal(); toast(errMsg(e)); }
+    };
+  });
+  document.querySelectorAll('[data-unlock]').forEach(function (b) {
+    b.onclick = async function () {
+      b.disabled = true;
+      try { drawAdmin(await api('adminUnlock', S.auth, b.dataset.unlock)); toast('Unlocked'); }
+      catch (e) { b.disabled = false; toast(errMsg(e)); }
+    };
+  });
+  document.querySelectorAll('[data-wkey]').forEach(function (b) {
+    b.onclick = async function () {
+      b.disabled = true;
+      try { drawAdmin(await api('adminSetWeighInRemoved', S.auth, b.dataset.wkey, b.dataset.wrm === '1')); }
+      catch (e) { b.disabled = false; toast(errMsg(e)); }
+    };
+  });
+}
+
+// ---------------- help & modal ----------------
+function showHelp() {
+  openModal('<h2>How points work</h2>' +
+    '<h3 style="margin-top:12px">Every day (up to 17)</h3><table class="help">' +
+      '<tr><td>Log submitted</td><td>2</td></tr>' +
+      '<tr><td>Water: 1 point per 2 glasses</td><td>max 4</td></tr>' +
+      '<tr><td>30+ min exercise or 7,000+ steps</td><td>3</td></tr>' +
+      '<tr><td>60+ min exercise or 10,000+ steps</td><td>5</td></tr>' +
+      '<tr><td>Meal photo with a balanced plate</td><td>2 each</td></tr>' +
+      '<tr><td>Meal photo, not balanced</td><td>1 each</td></tr>' +
+      '<tr><td colspan="2" class="muted">Up to 3 meal photos a day.</td></tr></table>' +
+    '<h3 style="margin-top:12px">Every week</h3><table class="help">' +
+      '<tr><td>Weigh-in with a scale photo (once a week)</td><td>3</td></tr>' +
+      '<tr><td>Perfect week: logged all 7 days, Mon–Sun</td><td>10</td></tr></table>' +
+    '<h3 style="margin-top:12px">Every month</h3><table class="help">' +
+      '<tr><td>10 points per 1% of body weight lost, counted up to 4%</td><td>max 40</td></tr></table>' +
+    '<h3 style="margin-top:12px">Fair-play rules</h3><ul class="muted" style="padding-left:18px;margin:4px 0">' +
+      '<li>You can only log today. It closes at midnight, with no backfilling.</li>' +
+      '<li>Everyone sees your meal photos and how much you\'ve lost. Only you and the admin see your actual weight and scale photo.</li>' +
+      '<li>See something odd? Tap 🚩 and the admin will review it.</li>' +
+      '<li>Monthly awards: 🏆 Habit Champion (most points) and 📉 Top Progress (highest % lost, counted up to 4% a month; ties go to more points). Slow and steady wins.</li></ul>' +
+    '<button class="btn" style="margin-top:12px" onclick="closeModal()">Got it</button>');
+}
+function openModal(html) { $('sheet').innerHTML = html; $('modal').classList.remove('hidden'); }
+function closeModal() { $('modal').classList.add('hidden'); }
+$('modal').onclick = function (e) { if (e.target === $('modal')) closeModal(); };
+
+function fail(e) {
+  const m = errMsg(e);
+  if (/PIN not recognised|Too many/.test(m)) { store('tc_auth', null); return showLogin(m); }
+  $('app').innerHTML = '<div class="card center"><p>' + esc(m) + '</p><button class="btn-ghost" onclick="go(S.tab)">Try again</button></div>';
+}
+
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #1d2733; --muted: #6b7684; --line: #e5e8ec;
+    --brand: #0f8b7a; --brand-soft: #e3f4f1; --warn: #b5471b; --gold: #c08a12;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--ink); padding-bottom: 76px; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 12px 16px;
+           display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 5; }
+  .logo { font-weight: 700; font-size: 18px; color: var(--brand); letter-spacing: .2px; }
+  .logo span { color: var(--ink); }
+  .hello { color: var(--muted); font-size: 13px; }
+  main { max-width: 560px; margin: 0 auto; padding: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  h3 { font-size: 14px; margin: 0 0 6px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .field { margin: 10px 0; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line);
+         border-radius: 10px; background: #fff; color: var(--ink); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
+  button { font: inherit; border: 0; border-radius: 10px; padding: 11px 14px; cursor: pointer; }
+  .btn { background: var(--brand); color: #fff; font-weight: 600; width: 100%; }
+  .btn:disabled { opacity: .5; }
+  .btn-ghost { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .btn-sm { padding: 6px 10px; font-size: 13px; }
+  .link { background: none; color: var(--brand); padding: 0; font-weight: 600; }
+  .stepper { display: flex; align-items: center; gap: 12px; }
+  .stepper button { width: 40px; height: 40px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); font-size: 20px; padding: 0; }
+  .stepper b { min-width: 28px; text-align: center; font-size: 18px; }
+  .big { font-size: 34px; font-weight: 700; color: var(--brand); line-height: 1; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .pill.grey { background: #eef0f3; color: var(--muted); }
+  .pill.warn { background: #fbe9e1; color: var(--warn); }
+  .meals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .meal { position: relative; border-radius: 10px; overflow: hidden; background: #eef0f3; aspect-ratio: 1; }
+  .meal img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .meal .tag { position: absolute; left: 6px; bottom: 6px; }
+  .meal .gone { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 12px; color: var(--muted); }
+  .checks label { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; margin: 6px 0; }
+  .checks input { width: 20px; height: 20px; }
+  .preview { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; margin-top: 8px; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--line);
+        display: flex; justify-content: space-around; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 5; }
+  nav button { background: none; color: var(--muted); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px; }
+  nav button .i { font-size: 20px; }
+  nav button.on { color: var(--brand); font-weight: 700; }
+  .post-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .stats { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .comment { font-size: 14px; margin: 4px 0; }
+  .comment b { margin-right: 4px; }
+  .actions { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  .actions input { flex: 1; padding: 8px 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  td.n, th.n { text-align: right; }
+  .award { display: flex; gap: 12px; align-items: center; }
+  .award .i { font-size: 28px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--ink); color: #fff;
+           padding: 10px 16px; border-radius: 99px; font-size: 14px; z-index: 20; max-width: 90%; text-align: center; }
+  .modal { position: fixed; inset: 0; background: rgba(20, 28, 38, .45); display: flex; align-items: flex-end; justify-content: center; z-index: 15; }
+  .sheet { background: var(--card); width: 100%; max-width: 560px; max-height: 88vh; overflow: auto; border-radius: 18px 18px 0 0; padding: 18px; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .spinner { width: 26px; height: 26px; border: 3px solid var(--brand-soft); border-top-color: var(--brand); border-radius: 50%;
+             animation: spin 0.8s linear infinite; margin: 30px auto; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .help td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Trim<span>Circle</span></div>
+  <div class="hello" id="hello"></div>
+</header>
+
+<main id="app"><div class="spinner"></div></main>
+
+<nav id="nav" class="hidden">
+  <button data-tab="today"><span class="i">✏️</span>Today</button>
+  <button data-tab="feed"><span class="i">💬</span>Feed</button>
+  <button data-tab="board"><span class="i">🏆</span>Board</button>
+  <button data-tab="me"><span class="i">👤</span>Me</button>
+  <button data-tab="admin" class="hidden" id="navAdmin"><span class="i">🛡️</span>Admin</button>
+</nav>
+
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+
+<script>
+// ---------------- state ----------------
+const S = { auth: null, me: null, tab: 'today', pending: [], month: null };
+
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+
+function api(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (res, rej) {
+    google.script.run.withSuccessHandler(res).withFailureHandler(function (e) { rej(e); })[fn].apply(null, args);
+  });
+}
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+function $(id) { return document.getElementById(id); }
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
+function errMsg(e) { return (e && e.message) ? e.message.replace(/^Exception:\s*/, '') : 'Something went wrong. Please try again.'; }
+function spin() { $('app').innerHTML = '<div class="spinner"></div>'; }
+function photoUrl(id) { if (window.DEMO_PHOTOS && DEMO_PHOTOS[id]) return DEMO_PHOTOS[id]; return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w800'; }
+function fmtDate(d) { const p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); }
+function unit() { return store('tc_unit') || 'kg'; }
+function showW(kg) { return unit() === 'lb' ? (kg / 0.45359237).toFixed(1) + ' lb' : kg.toFixed(1) + ' kg'; }
+function lossTxt(kg) { if (kg === null) return '—'; const v = unit() === 'lb' ? kg / 0.45359237 : kg; return (v > 0 ? '−' : '+') + Math.abs(v).toFixed(1) + ' ' + unit(); }
+
+function mealTile(m) {
+  const tag = m.b ? '<span class="pill tag">Balanced</span>' : '<span class="pill grey tag">Meal</span>';
+  if (m.e && !m.id) return '<div class="meal"><div class="gone" style="font-size:46px">' + esc(m.e) + '</div>' + tag + '</div>';
+  const inner = m.id ? '<img loading="lazy" src="' + photoUrl(m.id) + '" onerror="this.onerror=null;this.src=\'https://lh3.googleusercontent.com/d/' + encodeURIComponent(m.id) + '\'">'
+                     : '<div class="gone">photo expired</div>';
+  return '<div class="meal">' + inner + tag + '</div>';
+}
+
+// ---------------- photo compression ----------------
+function compress(file, max, q) {
+  max = max || 1280; q = q || 0.72;
+  return new Promise(function (res, rej) {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = function () {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = function () { rej(new Error('Could not read that photo. Try another one.')); };
+    img.src = url;
+  });
+}
+
+// ---------------- login ----------------
+async function boot() {
+  const saved = store('tc_auth');
+  if (saved) {
+    try { S.auth = JSON.parse(saved); S.me = await api('login', S.auth); return start(); }
+    catch (e) { store('tc_auth', null); }
+  }
+  showLogin();
+}
+
+function showLogin(msg) {
+  $('nav').classList.add('hidden'); $('hello').textContent = '';
+  const demo = window.DEMO_ACCOUNTS || [];
+  $('app').innerHTML =
+    '<div class="card"><h2>Welcome to TrimCircle</h2><p class="muted">Sign in with your name and 4-digit PIN.</p>' +
+    '<div class="field"><label>Your name</label><input id="lname" autocomplete="username" autocapitalize="words" spellcheck="false"></div>' +
+    '<div class="field"><label>PIN</label><input id="lpin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password"></div>' +
+    (msg ? '<p class="pill warn">' + esc(msg) + '</p>' : '') +
+    '<button class="btn" id="lgo">Sign in</button></div>' +
+    (demo.length ? '<div class="card"><h3>Demo accounts</h3>' + demo.map(function (d, i) {
+      return '<button class="btn-ghost" style="width:100%;margin-top:8px" data-demo="' + i + '">' + esc(d.label) + '</button>';
+    }).join('') + '<p class="muted" style="margin-bottom:0">Sample data only. Changes reset when you refresh.</p></div>' : '');
+  const go = async function () {
+    const btn = $('lgo');
+    const a = { name: $('lname').value.trim(), pin: $('lpin').value.trim() };
+    if (!a.name || !a.pin) return toast('Enter your name and PIN.');
+    btn.disabled = true; btn.textContent = 'Signing in…';
+    try { S.me = await api('login', a); S.auth = { name: S.me.name, pin: a.pin }; store('tc_auth', JSON.stringify(S.auth)); start(); }
+    catch (e) { showLogin(errMsg(e)); }
+  };
+  $('lgo').onclick = go;
+  $('lpin').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  document.querySelectorAll('[data-demo]').forEach(function (b) {
+    b.onclick = function () { const d = demo[+b.dataset.demo]; $('lname').value = d.name; $('lpin').value = d.pin; go(); };
+  });
+}
+
+function start() {
+  $('hello').textContent = 'Hi, ' + S.me.name;
+  $('nav').classList.remove('hidden');
+  $('navAdmin').classList.toggle('hidden', !S.me.isAdmin);
+  go('today');
+}
+
+document.querySelectorAll('nav button').forEach(function (b) { b.onclick = function () { go(b.dataset.tab); }; });
+
+function go(tab) {
+  S.tab = tab;
+  document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
+  window.scrollTo(0, 0);
+  ({ today: renderToday, feed: renderFeed, board: renderBoard, me: renderMe, admin: renderAdmin })[tab]();
+}
+
+// ---------------- TODAY ----------------
+async function renderToday() {
+  spin();
+  let t;
+  try { t = await api('getToday', S.auth); } catch (e) { return fail(e); }
+  const l = t.log || { water: 0, activityMin: 0, steps: 0, meals: [] };
+  const mealsLeft = 3 - l.meals.length - S.pending.length;
+  $('app').innerHTML =
+    '<div class="card row"><div><h3>' + esc(fmtDate(t.date)) + '</h3><div class="muted">Points today · closes at midnight</div></div>' +
+      '<div class="big">' + t.points + '<span class="muted" style="font-size:14px">/17</span></div></div>' +
+
+    '<div class="card"><h2>💧 Water</h2><div class="row"><span class="muted">Glasses today</span>' +
+      '<div class="stepper"><button id="wm">−</button><b id="wv">' + l.water + '</b><button id="wp">+</button></div></div></div>' +
+
+    '<div class="card"><h2>🚶 Activity</h2><div class="grid2">' +
+      '<div><label>Minutes of exercise</label><input id="mins" type="number" inputmode="numeric" min="0" value="' + (l.activityMin || '') + '"></div>' +
+      '<div><label>Steps</label><input id="steps" type="number" inputmode="numeric" min="0" value="' + (l.steps || '') + '"></div>' +
+    '</div></div>' +
+
+    '<div class="card"><div class="row"><h2>🍽️ Meals</h2><span class="muted">' + (l.meals.length + S.pending.length) + ' of 3</span></div>' +
+      (l.meals.length + S.pending.length ? '<div class="meals">' + l.meals.map(mealTile).join('') +
+        S.pending.map(function (p) { return '<div class="meal"><img src="' + p.data + '"><span class="pill grey tag">not saved</span></div>'; }).join('') + '</div>' : '<p class="muted">No meals yet today.</p>') +
+      (mealsLeft > 0 ? '<div style="margin-top:10px"><input type="file" id="mealFile" accept="image/*" class="hidden"><button class="btn-ghost" style="width:100%" id="addMeal">+ Add meal photo</button></div>' +
+        '<div id="mealCheck" class="hidden"><img id="mealPrev" class="preview"><p class="muted" style="margin:8px 0 2px">Is your plate balanced? Tick what\'s true:</p>' +
+        '<div class="checks"><label><input type="checkbox" class="pc"> About half vegetables / fruit</label>' +
+        '<label><input type="checkbox" class="pc"> About a quarter protein</label>' +
+        '<label><input type="checkbox" class="pc"> About a quarter grains / carbs</label></div>' +
+        '<button class="btn-ghost" style="width:100%" id="keepMeal">Add this meal</button></div>' : '') +
+    '</div>' +
+
+    '<button class="btn" id="saveLog">Save today\'s log</button>' +
+    '<p class="center"><button class="link" onclick="showHelp()">How points work</button></p>' +
+
+    '<div class="card"><h2>⚖️ Weekly weigh-in</h2>' +
+      (t.weighedThisWeek ? '<p><span class="pill">✓ Done this week</span></p><p class="muted">You can redo it this week if you made a mistake.</p><button class="btn-ghost btn-sm" id="redoW">Redo weigh-in</button>' : '') +
+      '<div id="wForm" class="' + (t.weighedThisWeek ? 'hidden' : '') + '">' +
+        '<div class="grid2"><div><label>Weight</label><input id="wt" type="number" inputmode="decimal" step="0.1"></div>' +
+        '<div><label>Unit</label><select id="wu"><option value="kg">kg</option><option value="lb">lb</option></select></div></div>' +
+        '<div class="field"><label>Photo of the scale (only the admin sees this)</label><input id="scaleFile" type="file" accept="image/*"></div>' +
+        '<button class="btn" id="saveW">Save weigh-in</button></div>' +
+    '</div>';
+
+  let water = l.water;
+  $('wm').onclick = function () { water = Math.max(0, water - 1); $('wv').textContent = water; };
+  $('wp').onclick = function () { water = Math.min(20, water + 1); $('wv').textContent = water; };
+  $('wu').value = unit();
+  $('wu').onchange = function () { store('tc_unit', this.value); };
+  if ($('redoW')) $('redoW').onclick = function () { $('wForm').classList.remove('hidden'); this.classList.add('hidden'); };
+
+  let chosen = null;
+  if ($('addMeal')) {
+    $('addMeal').onclick = function () { $('mealFile').click(); };
+    $('mealFile').onchange = async function () {
+      if (!this.files[0]) return;
+      try { chosen = await compress(this.files[0]); } catch (e) { return toast(errMsg(e)); }
+      $('mealPrev').src = chosen; $('mealCheck').classList.remove('hidden'); $('addMeal').classList.add('hidden');
+    };
+    $('keepMeal').onclick = function () {
+      const balanced = Array.prototype.every.call(document.querySelectorAll('.pc'), function (c) { return c.checked; });
+      S.pending.push({ data: chosen, balanced: balanced });
+      saveNow();  // save straight away so the photo isn't lost
+    };
+  }
+
+  async function saveNow() {
+    const btn = $('saveLog'); btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      await api('saveLog', S.auth, {
+        water: water, activityMin: $('mins').value, steps: $('steps').value,
+        newMeals: S.pending.map(function (p) { return { data: p.data, balanced: p.balanced }; })
+      });
+      S.pending = [];
+      toast('Saved ✓');
+      renderToday();
+    } catch (e) { btn.disabled = false; btn.textContent = 'Save today\'s log'; toast(errMsg(e)); }
+  }
+  $('saveLog').onclick = saveNow;
+
+  $('saveW').onclick = async function () {
+    const f = $('scaleFile').files[0];
+    if (!$('wt').value) return toast('Enter your weight.');
+    if (!f) return toast('Add a photo of the scale.');
+    this.disabled = true; this.textContent = 'Saving…';
+    try {
+      const photo = await compress(f, 1024, 0.7);
+      await api('saveWeighIn', S.auth, { weight: $('wt').value, unit: $('wu').value, photo: photo });
+      toast('Weigh-in saved ✓'); renderToday();
+    } catch (e) { this.disabled = false; this.textContent = 'Save weigh-in'; toast(errMsg(e)); }
+  };
+}
+
+// ---------------- FEED ----------------
+async function renderFeed() {
+  spin();
+  let posts;
+  try { posts = await api('getFeed', S.auth); } catch (e) { return fail(e); }
+  drawFeed(posts);
+}
+
+function drawFeed(posts) {
+  if (!posts.length) { $('app').innerHTML = '<div class="card center muted">No logs yet. Be the first today!</div>'; return; }
+  let html = '', lastDate = '';
+  posts.forEach(function (p) {
+    if (p.date !== lastDate) { html += '<h3 style="margin:14px 4px 8px">' + esc(fmtDate(p.date)) + '</h3>'; lastDate = p.date; }
+    html += '<div class="card">' +
+      '<div class="post-head"><b>' + esc(p.name) + '</b>' +
+        (p.removed ? '<span class="pill warn">points removed</span>' : '<span class="pill">' + p.points + ' pts</span>') + '</div>' +
+      '<div class="stats">' +
+        '<span class="pill grey">💧 ' + p.water + ' glasses</span>' +
+        (p.activityMin ? '<span class="pill grey">🏃 ' + p.activityMin + ' min</span>' : '') +
+        (p.steps ? '<span class="pill grey">👟 ' + p.steps.toLocaleString() + ' steps</span>' : '') +
+        (p.weighed ? '<span class="pill grey">⚖️ weighed in this week</span>' : '') +
+      '</div>' +
+      (p.meals.length ? '<div class="meals">' + p.meals.map(mealTile).join('') + '</div>' : '') +
+      (p.comments.length ? '<div style="margin-top:8px">' + p.comments.map(function (c) { return '<div class="comment"><b>' + esc(c.name) + '</b>' + esc(c.text) + '</div>'; }).join('') + '</div>' : '') +
+      '<div class="actions">' +
+        '<button class="btn-ghost btn-sm" data-cheer="' + esc(p.key) + '"' + (p.cheeredByMe || p.mine ? ' disabled' : '') + '>👏 ' + (p.cheers || '') + '</button>' +
+        '<input placeholder="Add a comment…" maxlength="280" enterkeyhint="send" data-cin="' + esc(p.key) + '">' +
+        (p.mine ? '' : '<button class="btn-sm" style="background:none" title="Question this entry" data-flag="' + esc(p.key) + '"' + (p.flaggedByMe ? ' disabled' : '') + '>🚩</button>') +
+      '</div></div>';
+  });
+  $('app').innerHTML = html;
+
+  document.querySelectorAll('[data-cheer]').forEach(function (b) {
+    b.onclick = async function () { b.disabled = true; try { drawFeed(await api('addComment', S.auth, b.dataset.cheer, '👏')); } catch (e) { toast(errMsg(e)); } };
+  });
+  document.querySelectorAll('[data-cin]').forEach(function (inp) {
+    inp.onkeydown = async function (ev) {
+      if (ev.key !== 'Enter' || !inp.value.trim()) return;
+      inp.disabled = true;
+      try { drawFeed(await api('addComment', S.auth, inp.dataset.cin, inp.value)); } catch (e) { inp.disabled = false; toast(errMsg(e)); }
+    };
+  });
+  document.querySelectorAll('[data-flag]').forEach(function (b) {
+    b.onclick = function () {
+      openModal('<h2>🚩 Question this entry</h2><p class="muted">The admin will review it privately. Your name is shown to the admin only.</p>' +
+        '<div class="field"><label>What looks wrong?</label><textarea id="freason" rows="3" maxlength="200"></textarea></div>' +
+        '<button class="btn" id="fsend">Send to admin</button><p class="center"><button class="link" onclick="closeModal()">Cancel</button></p>');
+      $('fsend').onclick = async function () {
+        this.disabled = true;
+        try { drawFeed(await api('flagLog', S.auth, b.dataset.flag, $('freason').value)); closeModal(); toast('Sent to the admin'); }
+        catch (e) { this.disabled = false; toast(errMsg(e)); }
+      };
+    };
+  });
+}
+
+// ---------------- BOARD ----------------
+async function renderBoard() {
+  spin();
+  const now = new Date();
+  const thisM = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const lastM = prev.getFullYear() + '-' + String(prev.getMonth() + 1).padStart(2, '0');
+  S.month = S.month || thisM;
+  let b;
+  try { b = await api('getBoard', S.auth, S.month); } catch (e) { return fail(e); }
+  const mName = function (m) { const p = m.split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }); };
+  $('app').innerHTML =
+    '<div class="card row"><select id="mpick"><option value="' + thisM + '">' + mName(thisM) + '</option><option value="' + lastM + '">' + mName(lastM) + '</option></select></div>' +
+    '<div class="grid2">' +
+      '<div class="card award"><span class="i">🏆</span><div><h3>Habit Champion</h3><b>' + (b.champion.length ? esc(b.champion.join(' & ')) : '—') + '</b><div class="muted">most points</div></div></div>' +
+      '<div class="card award"><span class="i">📉</span><div><h3>Top Progress</h3><b>' + (b.progress.length ? esc(b.progress.join(' & ')) : '—') + '</b><div class="muted">' + (b.topPct ? b.topPct + '% lost' : 'needs 2 weigh-ins') + '</div></div></div>' +
+    '</div>' +
+    '<div class="card"><table><tr><th>#</th><th>Name</th><th class="n">Points</th><th class="n">Lost</th><th class="n">%</th></tr>' +
+      b.rows.map(function (r, i) {
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) + '</td><td class="n"><b>' + r.total + '</b></td><td class="n">' + lossTxt(r.kg) + '</td><td class="n">' + (r.pct === null ? '—' : r.pct + '%') + '</td></tr>';
+      }).join('') +
+    '</table><p class="muted">Top Progress goes to the highest % lost (weigh-ins with a scale photo). Loss counts up to 4% a month; ties go to more points.</p>' +
+    '<p class="center"><button class="link" onclick="showHelp()">How points work</button></p></div>';
+  $('mpick').value = S.month;
+  $('mpick').onchange = function () { S.month = this.value; renderBoard(); };
+}
+
+// ---------------- ME ----------------
+async function renderMe() {
+  spin();
+  let m;
+  try { m = await api('getMe', S.auth); } catch (e) { return fail(e); }
+  const s = m.stats || { habit: 0, weighPts: 0, perfectPts: 0, perfectWeeks: 0, lossBonus: 0, total: 0, daysLogged: 0, kg: null, pct: null };
+  $('app').innerHTML =
+    '<div class="card"><h3>This month</h3><div class="big">' + s.total + ' <span class="muted" style="font-size:14px">points</span></div>' +
+      '<table class="help" style="margin-top:10px">' +
+        '<tr><td>Daily habits (' + s.daysLogged + ' days logged)</td><td>' + s.habit + '</td></tr>' +
+        '<tr><td>Weekly weigh-ins</td><td>' + s.weighPts + '</td></tr>' +
+        '<tr><td>Perfect weeks (' + s.perfectWeeks + ')</td><td>' + s.perfectPts + '</td></tr>' +
+        '<tr><td>Weight-loss bonus</td><td>' + s.lossBonus + '</td></tr>' +
+      '</table>' +
+      '<p class="muted">Lost this month: ' + lossTxt(s.kg) + (s.pct !== null ? ' (' + s.pct + '%)' : '') + '</p></div>' +
+    '<div class="card"><h3>My weigh-ins (only you see these)</h3>' +
+      (m.weighIns.length ? '<table>' + m.weighIns.map(function (w) { return '<tr><td>' + esc(fmtDate(w.date)) + '</td><td class="n">' + showW(w.kg) + '</td></tr>'; }).join('') + '</table>' : '<p class="muted">No weigh-ins yet.</p>') +
+    '</div>' +
+    '<div class="card"><button class="btn-ghost" style="width:100%" onclick="showHelp()">How points work</button>' +
+      '<button class="btn-ghost" style="width:100%;margin-top:8px" id="logout">Sign out</button></div>';
+  $('logout').onclick = function () { store('tc_auth', null); S.auth = null; S.me = null; showLogin(); };
+}
+
+// ---------------- ADMIN ----------------
+async function renderAdmin() {
+  spin();
+  let d;
+  try { d = await api('adminGet', S.auth); } catch (e) { return fail(e); }
+  drawAdmin(d);
+}
+
+function drawAdmin(d) {
+  $('app').innerHTML =
+    (d.locks.length ? '<div class="card"><h2>🔒 Locked names</h2>' + d.locks.map(function (l) {
+      return '<div class="row" style="border-top:1px solid var(--line);padding:8px 0"><div><b>' + esc(l.name) + '</b>' +
+        '<div class="muted">Too many wrong PINs · ' + (l.long ? '24-hour lock' : '15-minute lock') + '</div></div>' +
+        '<button class="btn-ghost btn-sm" data-unlock="' + esc(l.name) + '">Unlock</button></div>';
+    }).join('') + '<p class="muted">If it wasn\'t her, give her a new PIN in the Members tab.</p></div>' : '') +
+    '<div class="card"><h2>🚩 Questions to review (' + d.flags.length + ')</h2>' +
+      (d.flags.length ? d.flags.map(function (f) {
+        const l = f.log;
+        return '<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">' +
+          '<div><b>' + esc(f.by) + '</b> questioned <b>' + esc(l ? l.name : '?') + '</b> · ' + esc(l ? fmtDate(l.date) : '') + '</div>' +
+          '<p class="muted">"' + esc(f.reason || 'no reason given') + '"</p>' +
+          (l ? '<div class="stats"><span class="pill grey">' + l.points + ' pts</span><span class="pill grey">💧 ' + l.water + '</span><span class="pill grey">🏃 ' + l.activityMin + ' min</span><span class="pill grey">👟 ' + l.steps + '</span></div>' +
+               (l.meals.length ? '<div class="meals">' + l.meals.map(mealTile).join('') + '</div>' : '') : '') +
+          '<div class="grid2" style="margin-top:8px"><button class="btn-ghost btn-sm" data-dismiss="' + f.id + '">Looks fine</button>' +
+          '<button class="btn-sm" style="background:#fbe9e1;color:var(--warn);font-weight:600" data-remove="' + f.id + '">Remove day\'s points</button></div></div>';
+      }).join('') : '<p class="muted">Nothing to review.</p>') +
+    '</div>' +
+    '<div class="card"><h2>⚖️ Weigh-ins (last 2 weeks)</h2>' +
+      (d.weighIns.length ? d.weighIns.map(function (w) {
+        return '<div class="row" style="border-top:1px solid var(--line);padding:8px 0"><div><b>' + esc(w.name) + '</b> · ' + esc(fmtDate(w.date)) +
+          '<div class="muted">' + showW(w.kg) + (w.removed ? ' · <span class="pill warn">rejected</span>' : '') + '</div></div>' +
+          '<div>' + (w.photoId ? '<button class="btn-ghost btn-sm" data-photo="' + esc(w.photoId) + '">Photo</button> ' : '<span class="muted">no photo</span> ') +
+          '<button class="btn-sm" style="background:none;color:var(--warn)" data-wkey="' + esc(w.key) + '" data-wrm="' + (w.removed ? '0' : '1') + '">' + (w.removed ? 'Restore' : 'Reject') + '</button></div></div>';
+      }).join('') : '<p class="muted">No weigh-ins yet.</p>') +
+    '</div>' +
+    '<div class="card"><p class="muted">Add or remove members, or reset a PIN, in the Members tab of the Google Sheet.</p>' +
+      '<a class="btn-ghost" style="display:block;text-align:center;padding:11px;border-radius:10px;text-decoration:none" href="' + esc(d.sheetUrl) + '" target="_blank">Open the Google Sheet</a></div>';
+
+  document.querySelectorAll('[data-dismiss],[data-remove]').forEach(function (b) {
+    b.onclick = async function () {
+      const remove = !!b.dataset.remove;
+      b.disabled = true;
+      try { drawAdmin(await api('adminResolveFlag', S.auth, b.dataset.dismiss || b.dataset.remove, remove ? 'remove' : 'dismiss')); toast('Done'); }
+      catch (e) { b.disabled = false; toast(errMsg(e)); }
+    };
+  });
+  document.querySelectorAll('[data-photo]').forEach(function (b) {
+    b.onclick = async function () {
+      openModal('<div class="spinner"></div>');
+      try { const src = await api('adminPhoto', S.auth, b.dataset.photo); openModal('<img src="' + src + '" style="width:100%;border-radius:10px"><p class="center"><button class="link" onclick="closeModal()">Close</button></p>'); }
+      catch (e) { closeModal(); toast(errMsg(e)); }
+    };
+  });
+  document.querySelectorAll('[data-unlock]').forEach(function (b) {
+    b.onclick = async function () {
+      b.disabled = true;
+      try { drawAdmin(await api('adminUnlock', S.auth, b.dataset.unlock)); toast('Unlocked'); }
+      catch (e) { b.disabled = false; toast(errMsg(e)); }
+    };
+  });
+  document.querySelectorAll('[data-wkey]').forEach(function (b) {
+    b.onclick = async function () {
+      b.disabled = true;
+      try { drawAdmin(await api('adminSetWeighInRemoved', S.auth, b.dataset.wkey, b.dataset.wrm === '1')); }
+      catch (e) { b.disabled = false; toast(errMsg(e)); }
+    };
+  });
+}
+
+// ---------------- help & modal ----------------
+function showHelp() {
+  openModal('<h2>How points work</h2>' +
+    '<h3 style="margin-top:12px">Every day (up to 17)</h3><table class="help">' +
+      '<tr><td>Log submitted</td><td>2</td></tr>' +
+      '<tr><td>Water: 1 point per 2 glasses</td><td>max 4</td></tr>' +
+      '<tr><td>30+ min exercise or 7,000+ steps</td><td>3</td></tr>' +
+      '<tr><td>60+ min exercise or 10,000+ steps</td><td>5</td></tr>' +
+      '<tr><td>Meal photo with a balanced plate</td><td>2 each</td></tr>' +
+      '<tr><td>Meal photo, not balanced</td><td>1 each</td></tr>' +
+      '<tr><td colspan="2" class="muted">Up to 3 meal photos a day.</td></tr></table>' +
+    '<h3 style="margin-top:12px">Every week</h3><table class="help">' +
+      '<tr><td>Weigh-in with a scale photo (once a week)</td><td>3</td></tr>' +
+      '<tr><td>Perfect week: logged all 7 days, Mon–Sun</td><td>10</td></tr></table>' +
+    '<h3 style="margin-top:12px">Every month</h3><table class="help">' +
+      '<tr><td>10 points per 1% of body weight lost, counted up to 4%</td><td>max 40</td></tr></table>' +
+    '<h3 style="margin-top:12px">Fair-play rules</h3><ul class="muted" style="padding-left:18px;margin:4px 0">' +
+      '<li>You can only log today. It closes at midnight, with no backfilling.</li>' +
+      '<li>Everyone sees your meal photos and how much you\'ve lost. Only you and the admin see your actual weight and scale photo.</li>' +
+      '<li>See something odd? Tap 🚩 and the admin will review it.</li>' +
+      '<li>Monthly awards: 🏆 Habit Champion (most points) and 📉 Top Progress (highest % lost, counted up to 4% a month; ties go to more points). Slow and steady wins.</li></ul>' +
+    '<button class="btn" style="margin-top:12px" onclick="closeModal()">Got it</button>');
+}
+function openModal(html) { $('sheet').innerHTML = html; $('modal').classList.remove('hidden'); }
+function closeModal() { $('modal').classList.add('hidden'); }
+$('modal').onclick = function (e) { if (e.target === $('modal')) closeModal(); };
+
+function fail(e) {
+  const m = errMsg(e);
+  if (/PIN not recognised|Too many/.test(m)) { store('tc_auth', null); return showLogin(m); }
+  $('app').innerHTML = '<div class="card center"><p>' + esc(m) + '</p><button class="btn-ghost" onclick="go(S.tab)">Try again</button></div>';
+}
+
+boot();
+</script>
+</body>
+</html>
